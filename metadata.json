@@ -1,0 +1,6 @@
+{
+  "name": "Sổ Giáo Án",
+  "description": "Chuyển bài giảng sách giáo khoa THPT (Lớp 10, 11, 12) thành kế hoạch bài dạy chuẩn Công văn 5512, đối chiếu Khung năng lực số TT 02/2025 (mức NC1), CTGDPT 2018 và gợi ý giáo dục AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
