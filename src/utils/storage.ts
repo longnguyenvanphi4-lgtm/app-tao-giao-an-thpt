@@ -141,6 +141,18 @@ export function deletePlanFromLibrary(id: string): SavedLessonPlanRecord[] {
   return next;
 }
 
+export function replaceSavedPlans(records: SavedLessonPlanRecord[]): SavedLessonPlanRecord[] {
+  const capped = [...records]
+    .sort((a, b) => b.savedAt.localeCompare(a.savedAt))
+    .slice(0, 60);
+  try {
+    localStorage.setItem(LIBRARY_KEY, JSON.stringify(capped));
+  } catch {
+    // Ignore storage errors
+  }
+  return capped;
+}
+
 export function loadTeacherProfile(): TeacherProfileDefaults {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);

@@ -1,5 +1,17 @@
 import { useMemo, useState } from 'react';
-import { Download, FolderOpen, Search, Trash2 } from 'lucide-react';
+import {
+  Cloud,
+  CloudUpload,
+  Download,
+  FolderOpen,
+  HardDrive,
+  Loader2,
+  Plus,
+  Search,
+  ShieldAlert,
+  Trash2,
+  User as UserIcon,
+} from 'lucide-react';
 import { ORIENTATION_INFO, TEMPLATE_INFO, type SavedLessonPlanRecord } from '../types/lessonPlan.ts';
 
 interface LibraryPanelProps {
@@ -8,6 +20,12 @@ interface LibraryPanelProps {
   onDelete: (id: string) => void;
   onExportWord: (record: SavedLessonPlanRecord) => void;
   onCreateNew: () => void;
+  isSignedIn?: boolean;
+  isVerified?: boolean;
+  cloudCount?: number;
+  isSyncing?: boolean;
+  onSyncToCloud?: () => void;
+  onOpenAccount?: () => void;
 }
 
 function formatSavedDate(iso: string): string {
@@ -29,6 +47,12 @@ export function LibraryPanel({
   onDelete,
   onExportWord,
   onCreateNew,
+  isSignedIn = false,
+  isVerified = false,
+  cloudCount = 0,
+  isSyncing = false,
+  onSyncToCloud,
+  onOpenAccount,
 }: LibraryPanelProps) {
   const [query, setQuery] = useState('');
   const [subjectFilter, setSubjectFilter] = useState('all');
@@ -55,35 +79,110 @@ export function LibraryPanel({
   }, [records, query, subjectFilter]);
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-5 py-10 lg:px-8 lg:py-12">
-      <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
+      <div className="flex flex-col gap-4 rounded-2xl border border-[#332C25] bg-[#1C1916] p-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-medium text-[#0F5C4D]">Lưu trữ trên thiết bị này</p>
-          <h1 className="mt-1 font-document text-3xl font-bold tracking-tight text-slate-900">
-            Thư viện kế hoạch bài dạy
+          <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#F07C41]">
+            <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              {isSignedIn && isVerified
+                ? 'Đã bật đồng bộ đám mây & lưu cục bộ'
+                : 'Lưu trữ cục bộ trên thiết bị này'}
+            </span>
+          </p>
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#F5EFE8] sm:text-3xl">
+            Thư viện giáo án đã lưu
           </h1>
+          <p className="mt-1 text-sm text-[#B8AFA5]">
+            Mở lại để chỉnh sửa, xuất Word/PDF A4 hoặc đồng bộ an toàn sang tài khoản cá nhân.
+          </p>
         </div>
+
         <button
           type="button"
           onClick={onCreateNew}
-          className="cursor-pointer self-start whitespace-nowrap shrink-0 rounded-lg bg-[#0F5C4D] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#0A463A] sm:self-auto"
+          className="inline-flex cursor-pointer items-center gap-1.5 self-start whitespace-nowrap shrink-0 rounded-xl bg-[#F07C41] px-4 py-2.5 text-sm font-semibold text-[#141210] transition-colors hover:bg-[#DE6B32] sm:self-auto"
         >
-          Soạn bài mới
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>Soạn bài mới</span>
         </button>
       </div>
 
+      {/* Account / Cloud Sync Strip */}
+      <div className="mt-4 flex flex-col gap-3 rounded-xl border border-[#2E2720] bg-[#181512] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-2.5 text-xs text-[#C7BEB3] sm:items-center">
+          {isSignedIn && isVerified ? (
+            <Cloud className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400 sm:mt-0" aria-hidden="true" />
+          ) : isSignedIn ? (
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400 sm:mt-0" aria-hidden="true" />
+          ) : (
+            <HardDrive className="mt-0.5 h-4 w-4 shrink-0 text-[#9E9489] sm:mt-0" aria-hidden="true" />
+          )}
+
+          <span>
+            {isSignedIn && isVerified ? (
+              <>
+                Đang đồng bộ với tài khoản của bạn ·{' '}
+                <strong className="font-semibold text-[#F5EFE8] tabular-nums">{records.length}</strong>{' '}
+                trên máy ·{' '}
+                <strong className="font-semibold text-emerald-300 tabular-nums">{cloudCount}</strong>{' '}
+                trên đám mây.
+              </>
+            ) : isSignedIn ? (
+              <>
+                Email chưa xác minh — giáo án hiện tạm lưu trên thiết bị. Xác minh email để bật
+                sao lưu và đồng bộ đám mây.
+              </>
+            ) : (
+              <>
+                Bạn đang dùng chế độ không cần đăng nhập. Đăng nhập Google hoặc Email để sao lưu,
+                liên kết tài khoản và truy cập từ nhiều máy.
+              </>
+            )}
+          </span>
+        </div>
+
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {isSignedIn && isVerified && onSyncToCloud && (
+            <button
+              type="button"
+              onClick={onSyncToCloud}
+              disabled={isSyncing}
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-200 transition hover:bg-emerald-500/20 disabled:opacity-50"
+            >
+              {isSyncing ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <CloudUpload className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{isSyncing ? 'Đang đồng bộ...' : 'Đồng bộ ngay'}</span>
+            </button>
+          )}
+          {onOpenAccount && (
+            <button
+              type="button"
+              onClick={onOpenAccount}
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#332C25] bg-[#1C1916] px-3 py-1.5 text-xs font-medium text-[#F5EFE8] transition hover:border-[#F07C41]/60 hover:text-[#F07C41]"
+            >
+              <UserIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isSignedIn ? 'Quản lý tài khoản' : 'Đăng nhập / Liên kết'}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
       {records.length === 0 ? (
-        <div className="mt-10 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-          <FolderOpen className="mx-auto h-9 w-9 text-slate-400" aria-hidden="true" />
-          <h2 className="mt-4 text-lg font-semibold text-slate-900">Chưa có giáo án nào được lưu</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">
+        <div className="mt-8 rounded-2xl border border-dashed border-[#3A322A] bg-[#1C1916] px-6 py-16 text-center">
+          <FolderOpen className="mx-auto h-10 w-10 text-[#7F766D]" aria-hidden="true" />
+          <h2 className="mt-4 text-lg font-semibold text-[#F5EFE8]">Chưa có giáo án nào được lưu</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#B8AFA5]">
             Khi bạn tạo một kế hoạch dạy học từ sách giáo khoa, bản nháp sẽ tự động lưu tại đây để mở
             lại, chỉnh sửa hoặc xuất file Word bất kỳ lúc nào.
           </p>
           <button
             type="button"
             onClick={onCreateNew}
-            className="mt-6 cursor-pointer rounded-lg bg-[#0F5C4D] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#0A463A]"
+            className="mt-6 cursor-pointer rounded-xl bg-[#F07C41] px-5 py-2.5 text-sm font-semibold text-[#141210] transition-colors hover:bg-[#DE6B32]"
           >
             Bắt đầu soạn giáo án đầu tiên
           </button>
@@ -91,9 +190,9 @@ export function LibraryPanel({
       ) : (
         <>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1 max-w-md">
+            <div className="relative max-w-md flex-1">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C8277]"
                 aria-hidden="true"
               />
               <input
@@ -101,19 +200,19 @@ export function LibraryPanel({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Tìm theo tên bài, môn, khối lớp..."
-                className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0F5C4D] focus:outline-none focus:ring-2 focus:ring-[#0F5C4D]/15"
+                className="w-full rounded-xl border border-[#332C25] bg-[#1C1916] py-2 pl-9 pr-3 text-sm text-[#F5EFE8] placeholder:text-[#786F66] focus:border-[#F07C41] focus:outline-none focus:ring-2 focus:ring-[#F07C41]/20"
               />
             </div>
 
             {subjects.length > 1 && (
-              <div className="flex items-center gap-2 overflow-x-auto">
+              <div className="flex items-center gap-1.5 overflow-x-auto">
                 <button
                   type="button"
                   onClick={() => setSubjectFilter('all')}
-                  className={`cursor-pointer whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`cursor-pointer whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                     subjectFilter === 'all'
-                      ? 'bg-[#0F5C4D] text-white'
-                      : 'bg-slate-200/70 text-slate-700 hover:bg-slate-200'
+                      ? 'bg-[#F07C41] text-[#141210]'
+                      : 'border border-[#332C25] bg-[#1C1916] text-[#C7BEB3] hover:text-[#F5EFE8]'
                   }`}
                 >
                   Tất cả ({records.length})
@@ -123,10 +222,10 @@ export function LibraryPanel({
                     key={sub}
                     type="button"
                     onClick={() => setSubjectFilter(sub)}
-                    className={`cursor-pointer whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                    className={`cursor-pointer whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                       subjectFilter === sub
-                        ? 'bg-[#0F5C4D] text-white'
-                        : 'bg-slate-200/70 text-slate-700 hover:bg-slate-200'
+                        ? 'bg-[#F07C41] text-[#141210]'
+                        : 'border border-[#332C25] bg-[#1C1916] text-[#C7BEB3] hover:text-[#F5EFE8]'
                     }`}
                   >
                     {sub}
@@ -137,27 +236,27 @@ export function LibraryPanel({
           </div>
 
           {filtered.length === 0 ? (
-            <p className="mt-10 text-center text-sm text-slate-500">
+            <p className="mt-10 text-center text-sm text-[#9E9489]">
               Không tìm thấy giáo án nào khớp với bộ lọc hiện tại.
             </p>
           ) : (
-            <div className="mt-6 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+            <div className="mt-5 divide-y divide-[#2B251F] overflow-hidden rounded-2xl border border-[#332C25] bg-[#1C1916]">
               {filtered.map((rec) => {
                 const { plan } = rec;
                 return (
                   <article
                     key={rec.id}
-                    className="flex flex-col gap-4 p-5 transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-4 p-5 transition-colors hover:bg-[#231F1B] sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0 flex-1">
                       <button
                         type="button"
                         onClick={() => onOpen(rec)}
-                        className="cursor-pointer text-left text-base font-semibold text-slate-900 transition-colors hover:text-[#0F5C4D]"
+                        className="cursor-pointer text-left text-base font-semibold text-[#F5EFE8] transition-colors hover:text-[#F07C41]"
                       >
                         {plan.lessonTitle}
                       </button>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#9E9489]">
                         <span>{plan.subject}</span>
                         <span aria-hidden="true">·</span>
                         <span>{plan.grade}</span>
@@ -177,7 +276,7 @@ export function LibraryPanel({
                         <span className="tabular-nums">Lưu {formatSavedDate(rec.savedAt)}</span>
                       </div>
                       {rec.sourceExcerpt && (
-                        <p className="mt-1.5 line-clamp-1 text-sm text-slate-600">
+                        <p className="mt-1.5 line-clamp-1 text-sm text-[#B8AFA5]">
                           {rec.sourceExcerpt}
                         </p>
                       )}
@@ -187,14 +286,14 @@ export function LibraryPanel({
                       <button
                         type="button"
                         onClick={() => onOpen(rec)}
-                        className="cursor-pointer whitespace-nowrap shrink-0 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 transition-colors hover:border-[#0F5C4D] hover:text-[#0F5C4D]"
+                        className="cursor-pointer whitespace-nowrap shrink-0 rounded-lg border border-[#3A322A] bg-[#24201C] px-3.5 py-2 text-xs font-medium text-[#F5EFE8] transition-colors hover:border-[#F07C41]/60 hover:text-[#F07C41]"
                       >
                         Mở xem
                       </button>
                       <button
                         type="button"
                         onClick={() => onExportWord(rec)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900"
+                        className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-[#332C25] bg-[#181512] px-3 py-2 text-xs font-medium text-[#C7BEB3] transition-colors hover:border-[#4A4036] hover:text-[#F5EFE8]"
                         title="Xuất file Word"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -203,7 +302,7 @@ export function LibraryPanel({
                       <button
                         type="button"
                         onClick={() => onDelete(rec.id)}
-                        className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-transparent p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                        className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-transparent p-2 text-[#8C8277] transition-colors hover:bg-rose-500/10 hover:text-rose-300"
                         aria-label={`Xóa giáo án ${plan.lessonTitle}`}
                         title="Xóa khỏi thư viện"
                       >

@@ -7,6 +7,7 @@ import {
   ImagePlus,
   Loader2,
   Search,
+  Sparkles,
   X,
 } from 'lucide-react';
 import {
@@ -212,22 +213,22 @@ export function InputPanel({
   };
 
   return (
-    <aside className="no-print flex w-full flex-col border-b border-slate-200 bg-white lg:h-[calc(100vh-4rem)] lg:w-[448px] lg:shrink-0 lg:border-b-0 lg:border-r">
+    <aside className="no-print flex w-full flex-col border-b border-[#2B251F] bg-[#181512] lg:h-[calc(100vh-4rem)] lg:w-[440px] lg:shrink-0 lg:border-r lg:border-b-0">
       <div className="clean-scroll flex-1 overflow-y-auto px-5 py-6 lg:px-6">
         {/* Heading + quick links */}
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-slate-900">
-              Nguồn bài giảng THPT
+            <h1 className="text-base font-bold tracking-tight text-[#F5EFE8]">
+              Bắt đầu chọn bài học
             </h1>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">
-              Lớp 10, 11, 12 · Dán bài học, chọn từ PPCT hoặc tải ảnh/PDF sách giáo khoa.
+            <p className="mt-1 text-xs leading-relaxed text-[#9E9489]">
+              Lớp 10, 11, 12 · Chọn từ PPCT, dán văn bản hoặc tải ảnh/PDF trang SGK.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowSamples((s) => !s)}
-            className="cursor-pointer whitespace-nowrap shrink-0 text-xs font-medium text-[#0F5C4D] underline-offset-4 hover:underline"
+            className="cursor-pointer whitespace-nowrap shrink-0 rounded-lg border border-[#332C25] bg-[#1C1916] px-2.5 py-1 text-xs font-semibold text-[#F07C41] transition-colors hover:border-[#F07C41]/60 hover:bg-[#24201C]"
           >
             {showSamples ? 'Ẩn mẫu' : 'Bài mẫu'}
           </button>
@@ -235,7 +236,7 @@ export function InputPanel({
 
         {/* Sample picker drawer */}
         {showSamples && (
-          <div className="clean-scroll mt-3 max-h-72 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/70">
+          <div className="clean-scroll mt-3 max-h-72 divide-y divide-[#2B251F] overflow-y-auto rounded-xl border border-[#332C25] bg-[#1C1916]">
             {TEXTBOOK_SAMPLES.map((sample) => (
               <button
                 key={sample.id}
@@ -244,10 +245,10 @@ export function InputPanel({
                   onSelectSample(sample);
                   setShowSamples(false);
                 }}
-                className="flex w-full cursor-pointer flex-col items-start px-3.5 py-2.5 text-left transition-colors hover:bg-white"
+                className="flex w-full cursor-pointer flex-col items-start px-3.5 py-2.5 text-left transition-colors hover:bg-[#24201C]"
               >
-                <span className="text-xs font-semibold text-slate-900">{sample.label}</span>
-                <span className="mt-0.5 text-xs text-slate-500">
+                <span className="text-xs font-semibold text-[#F5EFE8]">{sample.label}</span>
+                <span className="mt-0.5 text-[11px] text-[#8C8277]">
                   {sample.bookSeries} · {sample.periods} tiết ({sample.minutesPerPeriod} phút)
                 </span>
               </button>
@@ -257,21 +258,21 @@ export function InputPanel({
 
         {/* PPCT Lesson Picker */}
         {subjectLessons.length > 0 && (
-          <div className="mt-4">
+          <div className="mt-5">
             <div className="mb-1.5 flex items-center justify-between gap-2">
-              <label htmlFor="ppct-select" className="text-xs font-semibold text-slate-800">
-                Chọn nhanh theo PPCT
+              <label htmlFor="ppct-select" className="text-xs font-semibold text-[#F5EFE8]">
+                Chọn nhanh theo PPCT ({subjectLessons.length} bài)
               </label>
               <button
                 type="button"
                 onClick={onOpenReferences}
-                className="cursor-pointer whitespace-nowrap shrink-0 text-[11px] font-medium text-[#0F5C4D] hover:underline"
+                className="cursor-pointer whitespace-nowrap shrink-0 text-[11px] font-medium text-[#F07C41] hover:underline"
               >
-                Xem Kho văn bản
+                Xem Thông tư &amp; NL
               </button>
             </div>
             <div
-              className="mb-2 grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1"
+              className="mb-2 grid grid-cols-3 gap-1 rounded-xl border border-[#2B251F] bg-[#141210] p-1"
               role="group"
               aria-label="Chọn khối lớp PPCT"
             >
@@ -290,14 +291,14 @@ export function InputPanel({
                         minutesPerPeriod: 45,
                       })
                     }
-                    className={`cursor-pointer whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium transition-all ${
+                    className={`cursor-pointer whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
                       active
-                        ? 'bg-white text-[#0F5C4D] shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#F07C41] text-[#141210]'
+                        : 'text-[#C7BEB3] hover:bg-[#1C1916] hover:text-[#F5EFE8]'
                     }`}
                   >
                     {g}
-                    <span className="ml-1 tabular-nums opacity-70">({count})</span>
+                    <span className="ml-1 tabular-nums opacity-75">({count})</span>
                   </button>
                 );
               })}
@@ -313,7 +314,7 @@ export function InputPanel({
                   updateField('selectedLessonId', '');
                 }
               }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-[#0F5C4D] focus:outline-none focus:ring-2 focus:ring-[#0F5C4D]/15"
+              className="w-full rounded-xl border border-[#332C25] bg-[#141210] px-3 py-2 text-xs text-[#F5EFE8] focus:border-[#F07C41] focus:outline-none focus:ring-2 focus:ring-[#F07C41]/20"
             >
               <option value="">
                 -- Chọn bài {settings.subject} {settings.grade.replace('Lớp ', '')} từ PPCT --
@@ -335,9 +336,9 @@ export function InputPanel({
                   ))}
             </select>
             {selectedLesson?.nlsNote && (
-              <div className="mt-2 flex items-start gap-1.5 rounded-md border border-amber-200 bg-amber-50/70 px-2.5 py-1.5 text-[11px] leading-snug text-amber-900">
+              <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-[11px] leading-snug text-amber-200">
                 <AlertTriangle
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400"
                   aria-hidden="true"
                 />
                 <span>{selectedLesson.nlsNote}</span>
@@ -346,42 +347,13 @@ export function InputPanel({
           </div>
         )}
 
-        {/* Textbook Text Area */}
-        <div className="mt-4">
-          <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor="sgk-text" className="text-xs font-semibold text-slate-800">
-              Nội dung bài học
-            </label>
-            {sourceText && (
-              <button
-                type="button"
-                onClick={() => onChangeSourceText('')}
-                className="cursor-pointer text-xs text-slate-500 hover:text-slate-800"
-              >
-                Xóa nội dung
-              </button>
-            )}
-          </div>
-          <textarea
-            id="sgk-text"
-            value={sourceText}
-            onChange={(e) => onChangeSourceText(e.target.value)}
-            rows={7}
-            placeholder="Dán văn bản bài học từ sách giáo khoa THPT (mục tiêu, khởi động, kiến thức mới, thực hành, luyện tập, vận dụng...)"
-            className="w-full resize-y rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#0F5C4D] focus:outline-none focus:ring-2 focus:ring-[#0F5C4D]/15"
-          />
-          <div className="mt-1 flex justify-end text-[11px] tabular-nums text-slate-400">
-            {sourceText.length.toLocaleString('vi-VN')} ký tự
-          </div>
-        </div>
-
         {/* Image / PDF Upload Zone */}
-        <div className="mt-4">
+        <div className="mt-5">
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-800">
-              Hoặc tải ảnh trang SGK / tệp PDF
+            <span className="text-xs font-semibold text-[#F07C41]">
+              Cách 1 · Chụp hình hoặc tải trang SGK
             </span>
-            <span className="text-[11px] tabular-nums text-slate-400">
+            <span className="text-[11px] tabular-nums text-[#8C8277]">
               {files.length}/{MAX_FILES} tệp
             </span>
           </div>
@@ -416,17 +388,19 @@ export function InputPanel({
                 fileInputRef.current?.click();
               }
             }}
-            className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-4 py-4 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F5C4D] ${
+            className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-4 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F07C41] ${
               isDragging
-                ? 'border-[#0F5C4D] bg-[#EEF5F3]'
-                : 'border-slate-300 bg-slate-50/70 hover:border-[#0F5C4D]/60 hover:bg-slate-50'
+                ? 'border-[#F07C41] bg-[#F07C41]/10'
+                : 'border-[#3B322A] bg-[#141210] hover:border-[#F07C41]/60 hover:bg-[#1C1916]'
             }`}
           >
-            <ImagePlus className="h-5 w-5 text-[#0F5C4D]" aria-hidden="true" />
-            <p className="mt-1.5 text-xs font-medium text-slate-800">
-              Chọn ảnh chụp trang sách hoặc file PDF
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F07C41]/15 text-[#F07C41]">
+              <ImagePlus className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <p className="mt-2 text-xs font-semibold text-[#F5EFE8]">
+              Kéo thả ảnh hoặc bấm chọn từ máy
             </p>
-            <p className="mt-0.5 text-[11px] text-slate-500">
+            <p className="mt-0.5 text-[11px] text-[#8C8277]">
               Hỗ trợ JPG, PNG, WebP, PDF · tối đa 8 MB/tệp
             </p>
           </div>
@@ -436,22 +410,22 @@ export function InputPanel({
               {files.map((file) => (
                 <li
                   key={file.id}
-                  className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2"
+                  className="flex items-center gap-3 rounded-xl border border-[#332C25] bg-[#1C1916] px-2.5 py-2"
                 >
                   {file.previewUrl ? (
                     <img
                       src={file.previewUrl}
                       alt={file.name}
-                      className="h-10 w-10 shrink-0 rounded object-cover"
+                      className="h-10 w-10 shrink-0 rounded-lg object-cover"
                     />
                   ) : (
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-slate-100 text-slate-600">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#24201C] text-[#F07C41]">
                       <FileText className="h-5 w-5" aria-hidden="true" />
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-medium text-slate-800">{file.name}</p>
-                    <p className="text-[11px] tabular-nums text-slate-500">
+                    <p className="truncate text-xs font-medium text-[#F5EFE8]">{file.name}</p>
+                    <p className="text-[11px] tabular-nums text-[#8C8277]">
                       {file.mimeType === 'application/pdf' ? 'PDF' : 'Ảnh'} ·{' '}
                       {formatFileSize(file.sizeBytes)}
                     </p>
@@ -459,7 +433,7 @@ export function InputPanel({
                   <button
                     type="button"
                     onClick={() => onRemoveFile(file.id)}
-                    className="cursor-pointer rounded p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                    className="cursor-pointer rounded-lg p-1.5 text-[#8C8277] transition-colors hover:bg-[#2E2720] hover:text-[#F5EFE8]"
                     aria-label={`Bỏ tệp ${file.name}`}
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
@@ -470,18 +444,47 @@ export function InputPanel({
           )}
         </div>
 
+        {/* Textbook Text Area */}
+        <div className="mt-5">
+          <div className="mb-1.5 flex items-center justify-between">
+            <label htmlFor="sgk-text" className="text-xs font-semibold text-[#F07C41]">
+              Cách 2 · Dán nội dung hoặc yêu cầu cần đạt
+            </label>
+            {sourceText && (
+              <button
+                type="button"
+                onClick={() => onChangeSourceText('')}
+                className="cursor-pointer text-[11px] text-[#9E9489] hover:text-[#F5EFE8]"
+              >
+                Xóa nội dung
+              </button>
+            )}
+          </div>
+          <textarea
+            id="sgk-text"
+            value={sourceText}
+            onChange={(e) => onChangeSourceText(e.target.value)}
+            rows={6}
+            placeholder="Dán văn bản bài học từ SGK THPT (mục tiêu, khởi động, kiến thức mới, thực hành, luyện tập, vận dụng...)"
+            className="w-full resize-y rounded-xl border border-[#332C25] bg-[#141210] px-3.5 py-2.5 text-sm leading-relaxed text-[#F5EFE8] placeholder:text-[#7F766D] focus:border-[#F07C41] focus:outline-none focus:ring-2 focus:ring-[#F07C41]/20"
+          />
+          <div className="mt-1 flex justify-end text-[11px] tabular-nums text-[#7F766D]">
+            {sourceText.length.toLocaleString('vi-VN')} ký tự
+          </div>
+        </div>
+
         {/* Hairline section divider */}
-        <hr className="my-6 border-slate-200" />
+        <hr className="my-5 border-[#2B251F]" />
 
         {/* Pedagogical Settings */}
         <div className="space-y-4">
-          <h2 className="text-sm font-semibold text-slate-900">Thiết lập kế hoạch dạy học THPT</h2>
+          <h2 className="text-sm font-bold text-[#F5EFE8]">Thiết lập kế hoạch dạy học THPT</h2>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label
                 htmlFor="subject-select"
-                className="mb-1 block text-xs font-medium text-slate-700"
+                className="mb-1 block text-xs font-medium text-[#C7BEB3]"
               >
                 Môn học
               </label>
@@ -497,7 +500,7 @@ export function InputPanel({
                     orientation: nextSubject === 'Tin học' ? settings.orientation : 'common',
                   });
                 }}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-[#0F5C4D] focus:outline-none focus:ring-2 focus:ring-[#0F5C4D]/15"
+                className="w-full rounded-xl border border-[#332C25] bg-[#141210] px-2.5 py-2 text-sm text-[#F5EFE8] focus:border-[#F07C41] focus:outline-none focus:ring-2 focus:ring-[#F07C41]/20"
               >
                 {SUBJECTS.map((sub) => (
                   <option key={sub} value={sub}>
@@ -510,7 +513,7 @@ export function InputPanel({
             <div>
               <label
                 htmlFor="grade-select"
-                className="mb-1 block text-xs font-medium text-slate-700"
+                className="mb-1 block text-xs font-medium text-[#C7BEB3]"
               >
                 Khối lớp
               </label>
@@ -525,7 +528,7 @@ export function InputPanel({
                     minutesPerPeriod: 45,
                   })
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-[#0F5C4D] focus:outline-none focus:ring-2 focus:ring-[#0F5C4D]/15"
+                className="w-full rounded-xl border border-[#332C25] bg-[#141210] px-2.5 py-2 text-sm text-[#F5EFE8] focus:border-[#F07C41] focus:outline-none focus:ring-2 focus:ring-[#F07C41]/20"
               >
                 {GRADES.map((g) => (
                   <option key={g} value={g}>
@@ -537,14 +540,14 @@ export function InputPanel({
           </div>
 
           <div>
-            <label htmlFor="book-select" className="mb-1 block text-xs font-medium text-slate-700">
+            <label htmlFor="book-select" className="mb-1 block text-xs font-medium text-[#C7BEB3]">
               Bộ sách giáo khoa
             </label>
             <select
               id="book-select"
               value={settings.bookSeries}
               onChange={(e) => updateField('bookSeries', e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-[#0F5C4D] focus:outline-none focus:ring-2 focus:ring-[#0F5C4D]/15"
+              className="w-full rounded-xl border border-[#332C25] bg-[#141210] px-2.5 py-2 text-sm text-[#F5EFE8] focus:border-[#F07C41] focus:outline-none focus:ring-2 focus:ring-[#F07C41]/20"
             >
               {BOOK_SERIES.map((b) => (
                 <option key={b} value={b}>
@@ -557,10 +560,10 @@ export function InputPanel({
           {/* Orientation selector (ICT / CS / Common) */}
           {settings.subject === 'Tin học' && (
             <div>
-              <span className="mb-1.5 block text-xs font-medium text-slate-700">
+              <span className="mb-1.5 block text-xs font-medium text-[#C7BEB3]">
                 Định hướng Tin học THPT
               </span>
-              <div className="grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1">
+              <div className="grid grid-cols-3 gap-1 rounded-xl border border-[#2B251F] bg-[#141210] p-1">
                 {(['common', 'ict', 'cs'] as OrientationId[]).map((ori) => {
                   const active = settings.orientation === ori;
                   return (
@@ -568,10 +571,10 @@ export function InputPanel({
                       key={ori}
                       type="button"
                       onClick={() => updateField('orientation', ori)}
-                      className={`cursor-pointer whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-medium transition-all ${
+                      className={`cursor-pointer whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
                         active
-                          ? 'bg-white text-[#0F5C4D] shadow-sm'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-[#2A241E] text-[#F07C41] ring-1 ring-inset ring-[#F07C41]/35'
+                          : 'text-[#C7BEB3] hover:text-[#F5EFE8]'
                       }`}
                     >
                       {ORIENTATION_INFO[ori].shortLabel}
@@ -579,7 +582,7 @@ export function InputPanel({
                   );
                 })}
               </div>
-              <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
+              <p className="mt-1.5 text-[11px] leading-snug text-[#8C8277]">
                 {ORIENTATION_INFO[settings.orientation].description}
               </p>
             </div>
@@ -587,8 +590,8 @@ export function InputPanel({
 
           {/* Template segmented control (CV 5512 / Compact) */}
           <div>
-            <span className="mb-1.5 block text-xs font-medium text-slate-700">Mẫu giáo án</span>
-            <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
+            <span className="mb-1.5 block text-xs font-medium text-[#C7BEB3]">Mẫu giáo án</span>
+            <div className="grid grid-cols-2 gap-1 rounded-xl border border-[#2B251F] bg-[#141210] p-1">
               {(['cv5512', 'compact'] as LessonTemplateId[]).map((tpl) => {
                 const active = settings.template === tpl;
                 return (
@@ -596,10 +599,10 @@ export function InputPanel({
                     key={tpl}
                     type="button"
                     onClick={() => updateField('template', tpl)}
-                    className={`cursor-pointer whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-medium transition-all ${
+                    className={`cursor-pointer whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
                       active
-                        ? 'bg-white text-[#0F5C4D] shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#2A241E] text-[#F07C41] ring-1 ring-inset ring-[#F07C41]/35'
+                        : 'text-[#C7BEB3] hover:text-[#F5EFE8]'
                     }`}
                   >
                     {TEMPLATE_INFO[tpl].shortLabel}
@@ -607,7 +610,7 @@ export function InputPanel({
                 );
               })}
             </div>
-            <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
+            <p className="mt-1.5 text-[11px] leading-snug text-[#8C8277]">
               {TEMPLATE_INFO[settings.template].description}
             </p>
           </div>
@@ -617,7 +620,7 @@ export function InputPanel({
             <div>
               <label
                 htmlFor="periods-select"
-                className="mb-1 block text-xs font-medium text-slate-700"
+                className="mb-1 block text-xs font-medium text-[#C7BEB3]"
               >
                 Số tiết dạy
               </label>
@@ -625,7 +628,7 @@ export function InputPanel({
                 id="periods-select"
                 value={settings.periods}
                 onChange={(e) => updateField('periods', Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm tabular-nums text-slate-900 focus:border-[#0F5C4D] focus:outline-none focus:ring-2 focus:ring-[#0F5C4D]/15"
+                className="w-full rounded-xl border border-[#332C25] bg-[#141210] px-2.5 py-2 text-sm tabular-nums text-[#F5EFE8] focus:border-[#F07C41] focus:outline-none focus:ring-2 focus:ring-[#F07C41]/20"
               >
                 {[1, 2, 3, 4].map((n) => (
                   <option key={n} value={n}>
@@ -637,7 +640,7 @@ export function InputPanel({
             <div>
               <label
                 htmlFor="minutes-select"
-                className="mb-1 block text-xs font-medium text-slate-700"
+                className="mb-1 block text-xs font-medium text-[#C7BEB3]"
               >
                 Phút / tiết
               </label>
@@ -645,7 +648,7 @@ export function InputPanel({
                 id="minutes-select"
                 value={settings.minutesPerPeriod}
                 onChange={(e) => updateField('minutesPerPeriod', Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm tabular-nums text-slate-900 focus:border-[#0F5C4D] focus:outline-none focus:ring-2 focus:ring-[#0F5C4D]/15"
+                className="w-full rounded-xl border border-[#332C25] bg-[#141210] px-2.5 py-2 text-sm tabular-nums text-[#F5EFE8] focus:border-[#F07C41] focus:outline-none focus:ring-2 focus:ring-[#F07C41]/20"
               >
                 {[40, 45, 50].map((m) => (
                   <option key={m} value={m}>
@@ -655,23 +658,23 @@ export function InputPanel({
               </select>
             </div>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[#9E9489]">
             Tổng thời lượng dự kiến:{' '}
-            <span className="font-mono font-medium tabular-nums text-slate-900">
+            <span className="font-mono font-semibold tabular-nums text-[#F5EFE8]">
               {totalMinutes} phút
             </span>
           </p>
 
           {/* NLS NC1 Indicator Selector */}
-          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+          <div className="rounded-xl border border-[#332C25] bg-[#1C1916] p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-800">
-                Mã chỉ báo NLS (mức NC1 — TT 02/2025)
+              <span className="text-xs font-semibold text-[#F5EFE8]">
+                Mã chỉ báo NLS (NC1 — TT 02/2025)
               </span>
               <button
                 type="button"
                 onClick={() => setShowNlsPicker((v) => !v)}
-                className="cursor-pointer whitespace-nowrap shrink-0 text-[11px] font-medium text-[#0F5C4D] hover:underline"
+                className="cursor-pointer whitespace-nowrap shrink-0 text-[11px] font-semibold text-[#F07C41] hover:underline"
               >
                 {showNlsPicker ? 'Thu gọn' : 'Chọn mã'}
               </button>
@@ -680,30 +683,30 @@ export function InputPanel({
             <div className="mt-1.5 flex items-start justify-between gap-2 text-[11px] leading-relaxed">
               {settings.selectedNlsCodes.length > 0 ? (
                 <>
-                  <span className="font-mono font-medium text-[#0F5C4D]">
+                  <span className="font-mono font-semibold text-[#F07C41]">
                     {settings.selectedNlsCodes.join(' · ')}
                   </span>
                   <button
                     type="button"
                     onClick={() => updateField('selectedNlsCodes', [])}
-                    className="cursor-pointer whitespace-nowrap shrink-0 text-slate-500 hover:text-slate-800"
+                    className="cursor-pointer whitespace-nowrap shrink-0 text-[#9E9489] hover:text-[#F5EFE8]"
                   >
                     Bỏ chọn
                   </button>
                 </>
               ) : (
-                <span className="text-slate-500">
+                <span className="text-[#8C8277]">
                   Tự đề xuất 1–3 mã phù hợp khi tạo giáo án (không gán hình thức).
                 </span>
               )}
             </div>
 
             {showNlsPicker && (
-              <div className="mt-3 space-y-2 border-t border-slate-200 pt-2.5">
+              <div className="mt-3 space-y-2 border-t border-[#2B251F] pt-2.5">
                 <div className="flex gap-2">
                   <div className="relative flex-1">
                     <Search
-                      className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8C8277]"
                       aria-hidden="true"
                     />
                     <input
@@ -711,14 +714,14 @@ export function InputPanel({
                       value={nlsQuery}
                       onChange={(e) => setNlsQuery(e.target.value)}
                       placeholder="Tìm mã hoặc mô tả..."
-                      className="w-full rounded-md border border-slate-300 bg-white py-1.5 pl-8 pr-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#0F5C4D] focus:outline-none"
+                      className="w-full rounded-lg border border-[#332C25] bg-[#141210] py-1.5 pl-8 pr-2 text-xs text-[#F5EFE8] placeholder:text-[#7F766D] focus:border-[#F07C41] focus:outline-none"
                     />
                   </div>
                   <select
                     aria-label="Lọc theo miền NLS"
                     value={nlsDomain}
                     onChange={(e) => setNlsDomain(e.target.value)}
-                    className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-800 focus:border-[#0F5C4D] focus:outline-none"
+                    className="rounded-lg border border-[#332C25] bg-[#141210] px-2 py-1.5 text-xs text-[#F5EFE8] focus:border-[#F07C41] focus:outline-none"
                   >
                     <option value="all">Tất cả miền</option>
                     {NLS_DOMAINS.map((d) => (
@@ -729,29 +732,29 @@ export function InputPanel({
                   </select>
                 </div>
 
-                <div className="clean-scroll max-h-48 divide-y divide-slate-100 overflow-y-auto rounded-md border border-slate-200 bg-white">
+                <div className="clean-scroll max-h-48 divide-y divide-[#2B251F] overflow-y-auto rounded-lg border border-[#332C25] bg-[#141210]">
                   {filteredNls.map((ind) => {
                     const checked = settings.selectedNlsCodes.includes(ind.code);
                     return (
                       <label
                         key={ind.code}
-                        className="flex cursor-pointer items-start gap-2 px-2.5 py-2 text-xs transition-colors hover:bg-slate-50"
+                        className="flex cursor-pointer items-start gap-2 px-2.5 py-2 text-xs transition-colors hover:bg-[#1C1916]"
                       >
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleNlsCode(ind.code)}
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#0F5C4D]"
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#F07C41]"
                         />
                         <span className="min-w-0 leading-snug">
-                          <span className="font-mono font-semibold text-[#0F5C4D]">{ind.code}</span>
-                          <span className="ml-1.5 text-slate-700">{ind.description}</span>
+                          <span className="font-mono font-semibold text-[#F07C41]">{ind.code}</span>
+                          <span className="ml-1.5 text-[#C7BEB3]">{ind.description}</span>
                         </span>
                       </label>
                     );
                   })}
                   {filteredNls.length === 0 && (
-                    <p className="px-3 py-4 text-center text-xs text-slate-500">
+                    <p className="px-3 py-4 text-center text-xs text-[#8C8277]">
                       Không tìm thấy mã chỉ báo phù hợp.
                     </p>
                   )}
@@ -761,19 +764,19 @@ export function InputPanel({
           </div>
 
           {/* AI Integration toggle */}
-          <div className="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+          <div className="rounded-xl border border-[#332C25] bg-[#1C1916] px-3 py-2.5">
             <label className="flex cursor-pointer items-start gap-2.5">
               <input
                 type="checkbox"
                 checked={settings.integrateAI}
                 onChange={(e) => updateField('integrateAI', e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[#0F5C4D]"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#F07C41]"
               />
               <span className="text-xs leading-snug">
-                <span className="block font-semibold text-slate-800">
+                <span className="block font-semibold text-[#F5EFE8]">
                   Tích hợp gợi ý giáo dục AI
                 </span>
-                <span className="mt-0.5 block text-[11px] text-slate-500">
+                <span className="mt-0.5 block text-[11px] text-[#8C8277]">
                   Đối chiếu Miền VI (6.1–6.3) TT 02/2025. Lưu ý: tệp QĐ 2422 đính kèm chỉ có 01 trang
                   quyết định ban hành, chưa kèm phụ lục chi tiết.
                 </span>
@@ -783,7 +786,7 @@ export function InputPanel({
 
           {/* Focus methods (interactive toggle buttons) */}
           <div>
-            <span className="mb-1.5 block text-xs font-medium text-slate-700">
+            <span className="mb-1.5 block text-xs font-medium text-[#C7BEB3]">
               Phương pháp ưu tiên
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -794,10 +797,10 @@ export function InputPanel({
                     key={method}
                     type="button"
                     onClick={() => toggleMethod(method)}
-                    className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                       selected
-                        ? 'border-[#0F5C4D] bg-[#EEF5F3] text-[#0F5C4D]'
-                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                        ? 'border-[#F07C41]/60 bg-[#F07C41]/15 text-[#F07C41]'
+                        : 'border-[#332C25] bg-[#1C1916] text-[#C7BEB3] hover:border-[#4A4036] hover:text-[#F5EFE8]'
                     }`}
                   >
                     {method}
@@ -809,7 +812,7 @@ export function InputPanel({
 
           {/* Extra notes */}
           <div>
-            <label htmlFor="extra-notes" className="mb-1 block text-xs font-medium text-slate-700">
+            <label htmlFor="extra-notes" className="mb-1 block text-xs font-medium text-[#C7BEB3]">
               Ghi chú cho lớp học (tùy chọn)
             </label>
             <textarea
@@ -818,27 +821,27 @@ export function InputPanel({
               onChange={(e) => updateField('extraNotes', e.target.value)}
               rows={2}
               placeholder="Ví dụ: Phòng máy đủ 1 HS/máy, ưu tiên thực hành Python theo cặp và nộp sản phẩm qua Padlet..."
-              className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#0F5C4D] focus:outline-none focus:ring-2 focus:ring-[#0F5C4D]/15"
+              className="w-full resize-none rounded-xl border border-[#332C25] bg-[#141210] px-3 py-2 text-xs leading-relaxed text-[#F5EFE8] placeholder:text-[#7F766D] focus:border-[#F07C41] focus:outline-none focus:ring-2 focus:ring-[#F07C41]/20"
             />
             {customRefsCount > 0 && (
-              <p className="mt-1.5 text-[11px] text-[#0F5C4D]">
-                Đang đính kèm {customRefsCount} ghi chú đối chiếu riêng từ Kho văn bản.
+              <p className="mt-1.5 text-[11px] text-[#F07C41]">
+                Đang đính kèm {customRefsCount} ghi chú đối chiếu riêng từ Thông tư &amp; NL.
               </p>
             )}
           </div>
 
           {/* Collapsible administrative header fields */}
-          <div className="border-t border-slate-200 pt-4">
+          <div className="border-t border-[#2B251F] pt-4">
             <button
               type="button"
               onClick={() => setShowHeaderFields((v) => !v)}
-              className="flex w-full cursor-pointer items-center justify-between text-xs font-medium text-slate-700 hover:text-slate-900"
+              className="flex w-full cursor-pointer items-center justify-between text-xs font-medium text-[#C7BEB3] hover:text-[#F5EFE8]"
             >
               <span>Thông tin đầu trang giáo án (Trường, GV, Ngày soạn)</span>
               {showHeaderFields ? (
-                <ChevronUp className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                <ChevronUp className="h-4 w-4 text-[#8C8277]" aria-hidden="true" />
               ) : (
-                <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                <ChevronDown className="h-4 w-4 text-[#8C8277]" aria-hidden="true" />
               )}
             </button>
 
@@ -849,7 +852,7 @@ export function InputPanel({
                   value={settings.schoolName}
                   onChange={(e) => updateField('schoolName', e.target.value)}
                   placeholder="Tên trường (vd: Trường THPT Chu Văn An)"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#0F5C4D] focus:outline-none"
+                  className="w-full rounded-xl border border-[#332C25] bg-[#141210] px-3 py-2 text-xs text-[#F5EFE8] placeholder:text-[#7F766D] focus:border-[#F07C41] focus:outline-none"
                 />
                 <div className="grid grid-cols-2 gap-2.5">
                   <input
@@ -857,18 +860,18 @@ export function InputPanel({
                     value={settings.department}
                     onChange={(e) => updateField('department', e.target.value)}
                     placeholder="Tổ chuyên môn"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#0F5C4D] focus:outline-none"
+                    className="w-full rounded-xl border border-[#332C25] bg-[#141210] px-3 py-2 text-xs text-[#F5EFE8] placeholder:text-[#7F766D] focus:border-[#F07C41] focus:outline-none"
                   />
                   <input
                     type="text"
                     value={settings.teacherName}
                     onChange={(e) => updateField('teacherName', e.target.value)}
                     placeholder="Họ tên giáo viên"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#0F5C4D] focus:outline-none"
+                    className="w-full rounded-xl border border-[#332C25] bg-[#141210] px-3 py-2 text-xs text-[#F5EFE8] placeholder:text-[#7F766D] focus:border-[#F07C41] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="lesson-date" className="mb-1 block text-[11px] text-slate-500">
+                  <label htmlFor="lesson-date" className="mb-1 block text-[11px] text-[#8C8277]">
                     Ngày soạn
                   </label>
                   <input
@@ -876,7 +879,7 @@ export function InputPanel({
                     type="date"
                     value={settings.date}
                     onChange={(e) => updateField('date', e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs tabular-nums text-slate-900 focus:border-[#0F5C4D] focus:outline-none"
+                    className="w-full rounded-xl border border-[#332C25] bg-[#141210] px-3 py-2 text-xs tabular-nums text-[#F5EFE8] focus:border-[#F07C41] focus:outline-none"
                   />
                 </div>
               </div>
@@ -886,12 +889,12 @@ export function InputPanel({
       </div>
 
       {/* Sticky Submit Footer */}
-      <div className="border-t border-slate-200 bg-white px-5 py-4 lg:px-6">
+      <div className="border-t border-[#2B251F] bg-[#181512] px-5 py-4 lg:px-6">
         <button
           type="button"
           onClick={onSubmit}
           disabled={!canSubmit}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0F5C4D] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0A463A] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#F07C41] px-4 py-3 text-sm font-semibold text-[#141210] transition-colors hover:bg-[#DE6B32] disabled:cursor-not-allowed disabled:bg-[#2E2720] disabled:text-[#7F766D]"
         >
           {isGenerating ? (
             <>
@@ -899,7 +902,10 @@ export function InputPanel({
               <span>Đang soạn kế hoạch dạy học...</span>
             </>
           ) : (
-            <span>Tạo kế hoạch dạy học</span>
+            <>
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              <span>Tạo kế hoạch dạy học</span>
+            </>
           )}
         </button>
       </div>

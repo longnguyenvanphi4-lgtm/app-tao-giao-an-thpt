@@ -1,0 +1,263 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ---------------------------------------------------------
+    // Core Helpers
+    // ---------------------------------------------------------
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isEmailVerified() {
+      return isAuthenticated() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isStringBetween(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(val, maxItems, maxItemLen) {
+      return val is list && val.size() <= maxItems && (
+        val.size() == 0 || (val[0] is string && val[0].size() <= maxItemLen)
+      );
+    }
+
+    // ---------------------------------------------------------
+    // Entity Validators
+    // ---------------------------------------------------------
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'email',
+        'displayName',
+        'linkedProviders',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'email',
+        'displayName',
+        'teacherName',
+        'schoolName',
+        'department',
+        'linkedProviders',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.uid == userId
+      && isStringBetween(data.uid, 1, 128)
+      && isStringBetween(data.email, 3, 200)
+      && isStringBetween(data.displayName, 0, 120)
+      && (!('teacherName' in data) || isStringBetween(data.teacherName, 0, 120))
+      && (!('schoolName' in data) || isStringBetween(data.schoolName, 0, 200))
+      && (!('department' in data) || isStringBetween(data.department, 0, 160))
+      && isValidStringList(data.linkedProviders, 5, 40)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPlanMap(plan) {
+      return plan is map
+      && plan.keys().hasAll([
+        'id',
+        'lessonTitle',
+        'grade',
+        'subject',
+        'bookSeries',
+        'template',
+        'orientation',
+        'periods',
+        'minutesPerPeriod',
+        'totalMinutes',
+        'activities'
+      ])
+      && plan.keys().hasOnly([
+        'id',
+        'lessonTitle',
+        'grade',
+        'subject',
+        'bookSeries',
+        'template',
+        'orientation',
+        'periods',
+        'minutesPerPeriod',
+        'totalMinutes',
+        'summary',
+        'schoolName',
+        'department',
+        'teacherName',
+        'date',
+        'yccdRef',
+        'objectives',
+        'digitalCompetencies',
+        'integrateAI',
+        'aiIntegrationNote',
+        'materials',
+        'activities',
+        'nlsAnalysisRows',
+        'boardOutline',
+        'quickCheck',
+        'homework',
+        'referencesUsed',
+        'postLessonNotes',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isStringBetween(plan.id, 1, 128)
+      && isStringBetween(plan.lessonTitle, 1, 240)
+      && isStringBetween(plan.grade, 1, 40)
+      && isStringBetween(plan.subject, 1, 80)
+      && isStringBetween(plan.bookSeries, 0, 120)
+      && (plan.template == 'cv5512' || plan.template == 'compact')
+      && (plan.orientation == 'common' || plan.orientation == 'ict' || plan.orientation == 'cs')
+      && plan.periods is number && plan.periods >= 1 && plan.periods <= 20
+      && plan.minutesPerPeriod is number && plan.minutesPerPeriod >= 15 && plan.minutesPerPeriod <= 180
+      && plan.totalMinutes is number && plan.totalMinutes >= 1 && plan.totalMinutes <= 2000
+      && (!('summary' in plan) || isStringBetween(plan.summary, 0, 1500))
+      && (!('schoolName' in plan) || isStringBetween(plan.schoolName, 0, 200))
+      && (!('department' in plan) || isStringBetween(plan.department, 0, 160))
+      && (!('teacherName' in plan) || isStringBetween(plan.teacherName, 0, 120))
+      && (!('date' in plan) || isStringBetween(plan.date, 0, 40))
+      && (!('aiIntegrationNote' in plan) || isStringBetween(plan.aiIntegrationNote, 0, 2000))
+      && (!('postLessonNotes' in plan) || isStringBetween(plan.postLessonNotes, 0, 4000))
+      && (!('integrateAI' in plan) || plan.integrateAI is bool)
+      && (!('yccdRef' in plan) || (plan.yccdRef is list && plan.yccdRef.size() <= 40))
+      && (!('objectives' in plan) || plan.objectives is map)
+      && (!('digitalCompetencies' in plan) || (plan.digitalCompetencies is list && plan.digitalCompetencies.size() <= 40))
+      && (!('materials' in plan) || plan.materials is map)
+      && plan.activities is list && plan.activities.size() <= 20
+      && (!('nlsAnalysisRows' in plan) || (plan.nlsAnalysisRows is list && plan.nlsAnalysisRows.size() <= 25))
+      && (!('boardOutline' in plan) || (plan.boardOutline is list && plan.boardOutline.size() <= 60))
+      && (!('quickCheck' in plan) || (plan.quickCheck is list && plan.quickCheck.size() <= 25))
+      && (!('homework' in plan) || (plan.homework is list && plan.homework.size() <= 30))
+      && (!('referencesUsed' in plan) || (plan.referencesUsed is list && plan.referencesUsed.size() <= 30));
+    }
+
+    function isValidSavedLessonPlan(data, userId, planId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'planId',
+        'lessonTitle',
+        'grade',
+        'subject',
+        'sourceExcerpt',
+        'savedAt',
+        'createdAt',
+        'updatedAt',
+        'plan'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'planId',
+        'lessonTitle',
+        'grade',
+        'subject',
+        'sourceExcerpt',
+        'savedAt',
+        'createdAt',
+        'updatedAt',
+        'plan'
+      ])
+      && data.ownerId == userId
+      && data.planId == planId
+      && isStringBetween(data.lessonTitle, 1, 240)
+      && isStringBetween(data.grade, 1, 40)
+      && isStringBetween(data.subject, 1, 80)
+      && isStringBetween(data.sourceExcerpt, 0, 260)
+      && isStringBetween(data.savedAt, 1, 64)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp
+      && isValidPlanMap(data.plan);
+    }
+
+    // ---------------------------------------------------------
+    // Private User Profile
+    // ---------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isEmailVerified()
+        && isValidId(userId)
+        && isValidUserProfile(request.resource.data, userId)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isEmailVerified()
+        && isValidId(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'email',
+          'displayName',
+          'teacherName',
+          'schoolName',
+          'department',
+          'linkedProviders',
+          'updatedAt'
+        ])
+        && isValidUserProfile(request.resource.data, userId)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // -------------------------------------------------------
+      // Private Saved Lesson Plans
+      // -------------------------------------------------------
+      match /lessonPlans/{planId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(planId);
+        allow list: if isOwner(userId)
+          && isValidId(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isEmailVerified()
+          && isValidId(userId)
+          && isValidId(planId)
+          && isValidSavedLessonPlan(request.resource.data, userId, planId)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+
+        allow update: if isOwner(userId)
+          && isEmailVerified()
+          && isValidId(userId)
+          && isValidId(planId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'lessonTitle',
+            'grade',
+            'subject',
+            'sourceExcerpt',
+            'savedAt',
+            'updatedAt',
+            'plan'
+          ])
+          && isValidSavedLessonPlan(request.resource.data, userId, planId)
+          && request.resource.data.ownerId == resource.data.ownerId
+          && request.resource.data.planId == resource.data.planId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time;
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(planId);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // Global Default Deny
+    // ---------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

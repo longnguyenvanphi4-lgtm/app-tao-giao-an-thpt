@@ -1,89 +1,182 @@
-import { Download } from 'lucide-react';
+import React from 'react';
+import {
+  BookCopy,
+  BookOpen,
+  FileText,
+  FolderOpen,
+  Library,
+  Plus,
+  Sparkles,
+  User as UserIcon,
+} from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext.tsx';
+import { BrandLogo } from './BrandLogo.tsx';
 
-export type ActiveTab = 'studio' | 'reference' | 'library' | 'guide';
+export type AppTab = 'studio' | 'ready' | 'warehouse' | 'reference' | 'library' | 'guide';
 
 interface TopBarProps {
-  activeTab: ActiveTab;
-  onChangeTab: (tab: ActiveTab) => void;
-  hasPlan: boolean;
+  activeTab: AppTab;
   savedCount: number;
-  onExportWord: () => void;
-  onLoadQuickSample: () => void;
+  onTabChange: (tab: AppTab) => void;
+  onOpenAssistant: () => void;
+  onOpenAccount: () => void;
+  onCreateNew: () => void;
 }
 
 export function TopBar({
   activeTab,
-  onChangeTab,
-  hasPlan,
   savedCount,
-  onExportWord,
-  onLoadQuickSample,
+  onTabChange,
+  onOpenAssistant,
+  onOpenAccount,
+  onCreateNew,
 }: TopBarProps) {
-  const navItems: Array<{ id: ActiveTab; label: string }> = [
-    { id: 'studio', label: 'Soạn giáo án' },
-    { id: 'reference', label: 'Kho văn bản' },
-    { id: 'library', label: savedCount > 0 ? `Thư viện (${savedCount})` : 'Thư viện' },
-    { id: 'guide', label: 'Hướng dẫn' },
+  const { user, profile, isVerified } = useAuth();
+
+  const navItems: Array<{
+    id: AppTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: number;
+  }> = [
+    { id: 'studio', label: 'Soạn giáo án', icon: FileText },
+    { id: 'ready', label: 'Giáo án sẵn', icon: BookCopy },
+    { id: 'warehouse', label: 'Kho SGK', icon: Library },
+    { id: 'reference', label: 'Thông tư & NL', icon: BookOpen },
+    { id: 'library', label: 'Đã lưu', icon: FolderOpen, badge: savedCount },
   ];
 
+  const shortUserName =
+    profile?.displayName?.split(' ').slice(-1)[0] ||
+    user?.displayName?.split(' ').slice(-1)[0] ||
+    user?.email?.split('@')[0] ||
+    'Cá nhân';
+
   return (
-    <header className="no-print sticky top-0 z-30 h-16 w-full border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-8 px-5 lg:px-8">
-        {/* Zone 1: Single wordmark */}
+    <header className="no-print sticky top-0 z-40 border-b border-[#2B251F] bg-[#141210]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+        {/* Brand */}
         <button
           type="button"
-          onClick={() => onChangeTab('studio')}
-          className="whitespace-nowrap shrink-0 cursor-pointer font-document text-xl font-bold tracking-tight text-[#0F172A] transition-colors hover:text-[#0F5C4D] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F5C4D]"
+          onClick={() => onTabChange('studio')}
+          className="cursor-pointer shrink-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F07C41]"
+          aria-label="Trang chủ Sổ Giáo Án"
         >
-          Sổ Giáo Án
+          <BrandLogo subtitle="Tin học THPT" />
         </button>
 
-        {/* Zone 2: Clean single-line text nav links */}
-        <nav className="flex items-center gap-6 overflow-x-auto" aria-label="Điều hướng chính">
+        {/* Center Navigation */}
+        <nav
+          className="hidden items-center gap-0.5 rounded-2xl border border-[#2B251F] bg-[#1C1916] p-1 lg:flex"
+          aria-label="Điều hướng chính"
+        >
           {navItems.map((item) => {
-            const isActive = activeTab === item.id;
+            const Icon = item.icon;
+            const active = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => onChangeTab(item.id)}
-                className={`relative whitespace-nowrap shrink-0 cursor-pointer py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F5C4D] ${
-                  isActive ? 'text-[#0F5C4D]' : 'text-slate-600 hover:text-slate-900'
+                onClick={() => onTabChange(item.id)}
+                className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors ${
+                  active
+                    ? 'bg-[#2A241E] text-[#F07C41] ring-1 ring-inset ring-[#F07C41]/30'
+                    : 'text-[#C7BEB3] hover:bg-[#24201C] hover:text-[#F5EFE8]'
                 }`}
               >
-                {item.label}
-                {isActive && (
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{item.label}</span>
+                {typeof item.badge === 'number' && item.badge > 0 && (
                   <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[19px] h-[2px] bg-[#0F5C4D]"
-                  />
+                    className={`ml-0.5 rounded-md px-1.5 py-0.5 font-mono text-[10px] leading-none tabular-nums ${
+                      active ? 'bg-[#F07C41]/20 text-[#F07C41]' : 'bg-[#332C25] text-[#C7BEB3]'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
                 )}
               </button>
             );
           })}
+
+          <button
+            type="button"
+            onClick={onOpenAssistant}
+            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl px-3 py-2 text-[13px] font-medium text-[#C7BEB3] transition-colors hover:bg-[#24201C] hover:text-[#F07C41]"
+          >
+            <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Trợ lý AI</span>
+          </button>
         </nav>
 
-        {/* Zone 3: Single primary action */}
-        <div className="flex shrink-0 items-center">
-          {hasPlan ? (
-            <button
-              type="button"
-              onClick={onExportWord}
-              className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-[#0F5C4D] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#0A463A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F5C4D]"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              <span>Xuất file Word</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onLoadQuickSample}
-              className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:border-[#0F5C4D] hover:text-[#0F5C4D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F5C4D]"
-            >
-              <span>Thử bài mẫu</span>
-            </button>
-          )}
+        {/* Right Actions */}
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenAccount}
+            className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap shrink-0 rounded-xl border border-[#332C25] bg-[#1C1916] px-3 py-2 text-[13px] font-medium text-[#F5EFE8] transition-colors hover:border-[#4A4036] hover:bg-[#24201C]"
+          >
+            {user?.photoURL ? (
+              <img
+                src={user.photoURL}
+                alt={shortUserName}
+                className="h-5 w-5 rounded-full object-cover"
+              />
+            ) : (
+              <UserIcon className="h-4 w-4 text-[#F07C41]" aria-hidden="true" />
+            )}
+            <span className="max-w-[96px] truncate">{user ? shortUserName : 'Cá nhân'}</span>
+            {user && (
+              <span
+                className={`h-2 w-2 rounded-full ${isVerified ? 'bg-emerald-400' : 'bg-amber-400'}`}
+                title={isVerified ? 'Tài khoản đã xác minh' : 'Chưa xác minh email'}
+              />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onCreateNew}
+            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl bg-[#F07C41] px-3.5 py-2 text-[13px] font-semibold text-[#141210] transition-colors hover:bg-[#DE6B32]"
+          >
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Tạo mới</span>
+          </button>
         </div>
+      </div>
+
+      {/* Mobile Nav Strip */}
+      <div className="flex items-center gap-1 overflow-x-auto border-t border-[#2B251F] px-3 py-2 lg:hidden">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onTabChange(item.id)}
+              className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
+                active
+                  ? 'bg-[#2A241E] text-[#F07C41]'
+                  : 'text-[#C7BEB3] hover:bg-[#24201C] hover:text-[#F5EFE8]'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{item.label}</span>
+              {typeof item.badge === 'number' && item.badge > 0 && (
+                <span className="font-mono text-[10px] opacity-80">{item.badge}</span>
+              )}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={onOpenAssistant}
+          className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#C7BEB3] hover:bg-[#24201C] hover:text-[#F07C41]"
+        >
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Trợ lý AI</span>
+        </button>
       </div>
     </header>
   );

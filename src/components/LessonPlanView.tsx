@@ -1,22 +1,33 @@
 import { useMemo, useState } from 'react';
 import {
   AlertCircle,
-  BookOpen,
+  ArrowRight,
   BookmarkCheck,
   BookmarkPlus,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Cloud,
   Copy,
   Download,
+  FileText,
   Loader2,
   Pencil,
   Printer,
+  ShieldCheck,
   Sliders,
+  Sparkles,
+  Upload,
   X,
 } from 'lucide-react';
+import heroDeskImg from '../assets/images/hero_informatics_desk_1797789080380.jpg';
 import { TEXTBOOK_SAMPLES } from '../data/samples.ts';
+import {
+  REFERENCE_DOCUMENTS,
+  THPT_CURRICULUM_LESSONS,
+  VERIFIED_TEXTBOOK_SAMPLES,
+} from '../data/thptFramework.ts';
 import {
   ORIENTATION_INFO,
   PHASE_LABELS,
@@ -41,13 +52,22 @@ interface LessonPlanViewProps {
   onPrint: () => void;
   onRefineActivity: (activityId: string, instruction: string) => Promise<void>;
   onSelectSample: (sample: TextbookSample) => void;
+  onOpenWarehouseGrade?: (grade: 'Lớp 10' | 'Lớp 11' | 'Lớp 12') => void;
+  onOpenReady?: () => void;
 }
 
 const PHASE_COLORS: Record<LessonActivity['phase'], { bar: string; text: string }> = {
-  warmup: { bar: 'bg-amber-600', text: 'text-amber-700' },
-  knowledge: { bar: 'bg-[#0F5C4D]', text: 'text-[#0F5C4D]' },
-  practice: { bar: 'bg-sky-700', text: 'text-sky-800' },
-  application: { bar: 'bg-slate-600', text: 'text-slate-700' },
+  warmup: { bar: 'bg-amber-500', text: 'text-amber-400' },
+  knowledge: { bar: 'bg-[#F07C41]', text: 'text-[#F07C41]' },
+  practice: { bar: 'bg-sky-500', text: 'text-sky-400' },
+  application: { bar: 'bg-emerald-500', text: 'text-emerald-400' },
+};
+
+const PHASE_DOC_TEXT: Record<LessonActivity['phase'], string> = {
+  warmup: 'text-amber-700',
+  knowledge: 'text-[#0F5C4D]',
+  practice: 'text-sky-800',
+  application: 'text-slate-700',
 };
 
 const QUICK_REFINEMENTS = [
@@ -75,13 +95,43 @@ export function LessonPlanView({
   onPrint,
   onRefineActivity,
   onSelectSample,
+  onOpenWarehouseGrade,
+  onOpenReady,
 }: LessonPlanViewProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [activeRefineId, setActiveRefineId] = useState<string | null>(null);
   const [refinePrompt, setRefinePrompt] = useState('');
   const [showCompliance, setShowCompliance] = useState(false);
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
+
+  const gradeStats = useMemo(() => {
+    const count10 = THPT_CURRICULUM_LESSONS.filter((l) => l.grade === 'Lớp 10').length;
+    const count11 = THPT_CURRICULUM_LESSONS.filter((l) => l.grade === 'Lớp 11').length;
+    const count12 = THPT_CURRICULUM_LESSONS.filter((l) => l.grade === 'Lớp 12').length;
+    return [
+      {
+        grade: 'Lớp 10' as const,
+        subtitle: 'Chương trình chung (không chia ICT/CS): máy tính, mạng, đồ họa & Python',
+        meta: `${count10} bài PPCT · KNTT (PDF 170 trang)`,
+        cta: 'Xem kho Tin học 10',
+        featured: VERIFIED_TEXTBOOK_SAMPLES.filter((s) => s.grade === 'Lớp 10').slice(0, 2),
+      },
+      {
+        grade: 'Lớp 11' as const,
+        subtitle: 'Định hướng THƯD: hệ điều hành, CSDL SQL, đồ họa/video & lập trình cơ bản',
+        meta: `${count11} bài PPCT · KNTT & Cánh Diều`,
+        cta: 'Xem kho Tin học 11',
+        featured: VERIFIED_TEXTBOOK_SAMPLES.filter((s) => s.grade === 'Lớp 11').slice(0, 2),
+      },
+      {
+        grade: 'Lớp 12' as const,
+        subtitle: 'Trí tuệ nhân tạo, mạng máy tính, thiết kế web HTML/CSS & hướng nghiệp',
+        meta: `${count12} bài PPCT · PDF đến tr. 78`,
+        cta: 'Xem kho Tin học 12',
+        featured: VERIFIED_TEXTBOOK_SAMPLES.filter((s) => s.grade === 'Lớp 12').slice(0, 2),
+      },
+    ];
+  }, []);
 
   const phaseTotals = useMemo(() => {
     if (!plan) return [];
@@ -284,32 +334,33 @@ export function LessonPlanView({
     });
   };
 
-  // Loading state skeleton
+  // Loading state skeleton (warm dark)
   if (isGenerating) {
     return (
-      <section className="clean-scroll flex-1 overflow-y-auto px-5 py-8 lg:h-[calc(100vh-4rem)] lg:px-10">
-        <div className="mx-auto max-w-[820px] rounded-xl border border-slate-200 bg-white p-8 lg:p-12">
-          <p className="text-xs font-medium text-[#0F5C4D]">
+      <section className="clean-scroll flex-1 overflow-y-auto px-5 py-8 lg:h-[calc(100vh-4rem)] lg:px-8">
+        <div className="mx-auto max-w-[860px] rounded-2xl border border-[#332C25] bg-[#1C1916] p-8 lg:p-10">
+          <p className="inline-flex items-center gap-2 text-xs font-semibold text-[#F07C41]">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             Đang đối chiếu văn bản chuẩn và lập kế hoạch bài dạy THPT...
           </p>
-          <div className="mt-5 animate-pulse space-y-4">
-            <div className="h-7 w-2/3 rounded bg-slate-200" />
-            <div className="h-4 w-1/2 rounded bg-slate-100" />
-            <hr className="my-6 border-slate-200" />
-            <div className="h-5 w-44 rounded bg-slate-200" />
+          <div className="mt-6 animate-pulse space-y-4">
+            <div className="h-7 w-2/3 rounded-lg bg-[#2A241E]" />
+            <div className="h-4 w-1/2 rounded-lg bg-[#24201C]" />
+            <hr className="my-6 border-[#2B251F]" />
+            <div className="h-5 w-44 rounded-lg bg-[#2A241E]" />
             <div className="space-y-2">
-              <div className="h-4 w-full rounded bg-slate-100" />
-              <div className="h-4 w-11/12 rounded bg-slate-100" />
-              <div className="h-4 w-4/5 rounded bg-slate-100" />
+              <div className="h-4 w-full rounded bg-[#24201C]" />
+              <div className="h-4 w-11/12 rounded bg-[#24201C]" />
+              <div className="h-4 w-4/5 rounded bg-[#24201C]" />
             </div>
-            <div className="mt-6 h-5 w-52 rounded bg-slate-200" />
+            <div className="mt-6 h-5 w-52 rounded-lg bg-[#2A241E]" />
             <div className="grid grid-cols-4 gap-3 pt-2">
-              <div className="h-24 rounded bg-slate-100" />
-              <div className="col-span-3 h-24 rounded bg-slate-100" />
+              <div className="h-24 rounded-lg bg-[#24201C]" />
+              <div className="col-span-3 h-24 rounded-lg bg-[#24201C]" />
             </div>
             <div className="grid grid-cols-4 gap-3">
-              <div className="h-28 rounded bg-slate-100" />
-              <div className="col-span-3 h-28 rounded bg-slate-100" />
+              <div className="h-28 rounded-lg bg-[#24201C]" />
+              <div className="col-span-3 h-28 rounded-lg bg-[#24201C]" />
             </div>
           </div>
         </div>
@@ -317,73 +368,232 @@ export function LessonPlanView({
     );
   }
 
-  // Empty state
+  // Empty state — Warm Dark Split Hero + Grade Cards + Value Strip + Verified Samples
   if (!plan) {
     return (
-      <section className="clean-scroll flex-1 overflow-y-auto px-5 py-8 lg:h-[calc(100vh-4rem)] lg:px-10 lg:py-12">
-        <div className="mx-auto max-w-3xl">
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <div className="relative aspect-[16/8.2] w-full overflow-hidden bg-slate-100">
-              {!heroImgFailed ? (
-                <img
-                  src="/src/assets/images/lesson_plan_studio_hero_1797761828826.jpg"
-                  alt="Sách giáo khoa và bản kế hoạch dạy học THPT trên bàn làm việc"
-                  referrerPolicy="no-referrer"
-                  onError={() => setHeroImgFailed(true)}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#EEF5F3] via-slate-50 to-slate-100 text-[#0F5C4D]">
-                  <BookOpen className="h-10 w-10" aria-hidden="true" />
-                  <span className="mt-2 font-document text-lg font-semibold">Sổ Giáo Án</span>
-                </div>
-              )}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-900/55 via-slate-900/15 to-transparent"
-              />
-              <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-                <h2 className="font-document text-2xl font-bold tracking-tight sm:text-[28px] [text-wrap:balance]">
-                  Kế hoạch bài dạy THPT đối chiếu văn bản chuẩn
+      <section className="clean-scroll flex-1 overflow-y-auto px-4 py-6 lg:h-[calc(100vh-4rem)] lg:px-7 lg:py-7">
+        <div className="mx-auto max-w-5xl space-y-6">
+          {/* Split Hero Banner matching warm dark studio reference */}
+          <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-[#332C25] bg-[#1C1916] xl:grid-cols-[1.15fr_0.85fr]">
+            <div className="flex flex-col justify-between p-6 sm:p-8">
+              <div>
+                <p className="text-xs font-semibold text-[#F07C41]">
+                  Tin học THPT · Lớp 10, 11, 12 · Tự gắn mã Năng lực số
+                </p>
+                <h2 className="mt-2.5 text-2xl font-bold leading-tight tracking-tight text-[#F5EFE8] sm:text-3xl [text-wrap:balance]">
+                  Tạo giáo án Tin học lớp 10, 11, 12
                 </h2>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#C7BEB3]">
+                  Chụp ảnh trang SGK hoặc chọn bài trong PPCT để tạo giáo án hoàn chỉnh, chỉnh sửa
+                  trực tiếp và tải file Word / PDF khổ A4. Đã nạp{' '}
+                  <strong className="font-semibold text-[#F5EFE8]">
+                    {THPT_CURRICULUM_LESSONS.length} bài PPCT
+                  </strong>
+                  ,{' '}
+                  <strong className="font-semibold text-[#F5EFE8]">
+                    {VERIFIED_TEXTBOOK_SAMPLES.length} giáo án mẫu
+                  </strong>{' '}
+                  và{' '}
+                  <strong className="font-semibold text-[#F5EFE8]">
+                    {REFERENCE_DOCUMENTS.length} tài liệu gốc
+                  </strong>
+                  .
+                </p>
+                <p className="mt-3 text-xs text-[#9E9489]">
+                  <span className="font-semibold text-[#F5EFE8]">
+                    {THPT_CURRICULUM_LESSONS.length} bài PPCT
+                  </span>
+                  <span className="mx-2 text-[#4A4036]" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>Chuẩn CV 5512 &amp; TT 02/2025</span>
+                  <span className="mx-2 text-[#4A4036]" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>Xuất Word &amp; PDF A4</span>
+                </p>
+              </div>
+
+              {/* Steps 1 / 2 / 3 */}
+              <div className="mt-6 grid grid-cols-1 gap-3 border-t border-[#2B251F] pt-5 sm:grid-cols-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F5E6D6] text-[#D95D24]">
+                    <Upload className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold text-[#F5EFE8]">1. Nhập bài</p>
+                    <p className="text-[11px] text-[#8C8277]">Chụp ảnh hoặc chọn PPCT</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E3F0EA] text-[#1D7A5E]">
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold text-[#F5EFE8]">2. Chọn cách làm</p>
+                    <p className="text-[11px] text-[#8C8277]">Bài mẫu hoặc soạn mới</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FCE9DE] text-[#C85A26]">
+                    <FileText className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold text-[#F5EFE8]">3. Tải giáo án</p>
+                    <p className="text-[11px] text-[#8C8277]">Xuất Word &amp; PDF A4</p>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="p-6 lg:p-7">
-              <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
-                Chọn bài trong Phân phối chương trình hoặc dán nội dung/ảnh trang SGK lớp 10, 11, 12
-                ở cột bên trái. Bản nháp bám sát{' '}
-                <strong className="font-semibold text-slate-900">Công văn 5512</strong> (hoặc bản
-                rút gọn), tích hợp mã{' '}
-                <strong className="font-semibold text-slate-900">
-                  năng lực số mức NC1 (TT 02/2025)
-                </strong>{' '}
-                kèm bảng phân tích 4 cột và hỗ trợ xuất file Word khổ A4.
-              </p>
+            {/* Warm Editorial Illustration */}
+            <div className="relative min-h-[220px] bg-[#FCEBD9] xl:min-h-full">
+              <img
+                src={heroDeskImg}
+                alt="Bàn soạn giáo án Tin học THPT với sách giáo khoa và máy tính"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
 
-              <div className="mt-6 border-t border-slate-200 pt-5">
-                <p className="text-xs font-semibold text-slate-800">
-                  Chọn nhanh một bài Tin học 10 Kết nối tri thức để dùng thử
-                </p>
-                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {TEXTBOOK_SAMPLES.map((sample) => (
-                    <button
-                      key={sample.id}
-                      type="button"
-                      onClick={() => onSelectSample(sample)}
-                      className="flex cursor-pointer flex-col items-start rounded-lg border border-slate-200 bg-slate-50/50 p-3.5 text-left transition-colors hover:border-[#0F5C4D] hover:bg-white"
-                    >
-                      <span className="text-sm font-semibold text-slate-900">{sample.label}</span>
-                      <span className="mt-1 text-xs text-slate-500">
-                        {sample.bookSeries} · {sample.periods} tiết ({sample.minutesPerPeriod} phút)
-                      </span>
-                      <span className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                        {sample.excerpt}
-                      </span>
-                    </button>
-                  ))}
+          {/* 3 Grade Quick-Cards */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {gradeStats.map((card) => (
+              <div
+                key={card.grade}
+                className="flex flex-col rounded-2xl border border-[#332C25] bg-[#1C1916] p-5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-lg bg-[#F07C41]/15 px-2.5 py-1 text-xs font-bold text-[#F07C41]">
+                    {card.grade}
+                  </span>
+                  <span className="text-[11px] text-[#8C8277]">{card.meta}</span>
                 </div>
+                <p className="mt-3 text-xs leading-relaxed text-[#C7BEB3]">{card.subtitle}</p>
+
+                {card.featured.length > 0 && (
+                  <div className="mt-4 space-y-2 border-t border-[#2B251F] pt-3">
+                    <p className="text-[11px] font-medium text-[#8C8277]">Mở nhanh bài tiêu biểu:</p>
+                    {card.featured.map((sample) => (
+                      <button
+                        key={sample.id}
+                        type="button"
+                        onClick={() => onSelectSample(sample)}
+                        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#2B251F] bg-[#24201C] px-3 py-2 text-left text-xs font-medium text-[#F5EFE8] transition-colors hover:border-[#F07C41]/50 hover:text-[#F07C41]"
+                      >
+                        <span className="truncate">
+                          {sample.label.replace(/^Tin \d+ KNTT · /, '')}
+                        </span>
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {onOpenWarehouseGrade && (
+                  <div className="mt-auto pt-4">
+                    <button
+                      type="button"
+                      onClick={() => onOpenWarehouseGrade(card.grade)}
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#F07C41]/30 bg-[#F07C41]/10 px-3 py-2 text-xs font-semibold text-[#F07C41] transition-colors hover:bg-[#F07C41] hover:text-[#141210]"
+                    >
+                      <span>{card.cta}</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
               </div>
+            ))}
+          </div>
+
+          {/* 3-Column Value Strip */}
+          <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[#332C25] bg-[#1C1916] p-5 md:grid-cols-3 md:gap-6">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E3F0EA] text-[#1D7A5E]">
+                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-[#F5EFE8]">
+                  Đúng khung CV 5512 &amp; TT 02/2025
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#9E9489]">
+                  Đầy đủ mục tiêu, thiết bị, tiến trình 4 hoạt động và bảng phân tích mã Năng lực số
+                  NC1.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FCE9DE] text-[#C85A26]">
+                <Download className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-[#F5EFE8]">
+                  Sửa trực tiếp &amp; tải Word / PDF A4
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#9E9489]">
+                  Chỉnh lại câu hỏi, bài tập ngay trên trang giấy A4 trắng rồi xuất file Word sẵn sàng
+                  in.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E4EFF2] text-[#286B7A]">
+                <Cloud className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-[#F5EFE8]">
+                  Lưu linh hoạt &amp; đồng bộ tài khoản
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#9E9489]">
+                  Dùng ngay trên máy, hoặc đăng nhập Google / Email để sao lưu và đồng bộ nhiều thiết
+                  bị.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Verified Textbook Samples Grid */}
+          <div className="rounded-2xl border border-[#332C25] bg-[#1C1916] p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-[#F5EFE8]">
+                  Bài trích đoạn SGK đã kiểm chứng để dùng thử ({TEXTBOOK_SAMPLES.length} bài)
+                </h3>
+                <p className="mt-0.5 text-xs text-[#9E9489]">
+                  Nạp nhanh nội dung SGK và mã NLS vào khung soạn bên trái chỉ với một lần bấm.
+                </p>
+              </div>
+              {onOpenReady && (
+                <button
+                  type="button"
+                  onClick={onOpenReady}
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#F07C41] hover:underline"
+                >
+                  <span>Xem tất cả</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {TEXTBOOK_SAMPLES.slice(0, 6).map((sample) => (
+                <button
+                  key={sample.id}
+                  type="button"
+                  onClick={() => onSelectSample(sample)}
+                  className="flex cursor-pointer flex-col items-start rounded-xl border border-[#2B251F] bg-[#24201C] p-3.5 text-left transition-colors hover:border-[#F07C41]/55 hover:bg-[#2A241E]"
+                >
+                  <span className="text-xs font-semibold text-[#F5EFE8]">{sample.label}</span>
+                  <span className="mt-1 text-[11px] text-[#8C8277]">
+                    {sample.bookSeries} · {sample.periods} tiết ({sample.minutesPerPeriod} phút)
+                  </span>
+                  <span className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#C7BEB3]">
+                    {sample.excerpt}
+                  </span>
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -393,14 +603,14 @@ export function LessonPlanView({
 
   const showOrientationInSubtitle = plan.subject === 'Tin học' || plan.orientation !== 'common';
 
-  // Populated lesson plan document view
+  // Populated lesson plan document view (warm dark outer shell, crisp WHITE A4 paper inside)
   return (
     <section className="clean-scroll print-only-root flex-1 overflow-y-auto px-4 py-6 lg:h-[calc(100vh-4rem)] lg:px-8 lg:py-8">
       <div className="mx-auto max-w-[880px]">
-        {/* Workspace Action Toolbar */}
-        <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600">
-            <span className="font-semibold text-slate-900">
+        {/* Workspace Action Toolbar (Warm Dark) */}
+        <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#332C25] bg-[#1C1916] px-4 py-2.5">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#9E9489]">
+            <span className="font-semibold text-[#F5EFE8]">
               {TEMPLATE_INFO[plan.template].shortLabel}
             </span>
             <span aria-hidden="true">·</span>
@@ -412,7 +622,9 @@ export function LessonPlanView({
             {plan.digitalCompetencies.length > 0 && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="tabular-nums">{plan.digitalCompetencies.length} mã NLS</span>
+                <span className="tabular-nums text-[#F07C41]">
+                  {plan.digitalCompetencies.length} mã NLS
+                </span>
               </>
             )}
           </div>
@@ -421,10 +633,10 @@ export function LessonPlanView({
             <button
               type="button"
               onClick={() => setIsEditing((v) => !v)}
-              className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                 isEditing
-                  ? 'border-[#0F5C4D] bg-[#EEF5F3] text-[#0F5C4D]'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900'
+                  ? 'border-[#F07C41] bg-[#F07C41]/15 text-[#F07C41]'
+                  : 'border-[#332C25] bg-[#24201C] text-[#F5EFE8] hover:border-[#4A4036]'
               }`}
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
@@ -434,11 +646,11 @@ export function LessonPlanView({
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-900"
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-[#332C25] bg-[#24201C] px-3 py-1.5 text-xs font-medium text-[#F5EFE8] transition-colors hover:border-[#4A4036]"
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#0F5C4D]" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
                   <span>Đã chép</span>
                 </>
               ) : (
@@ -452,11 +664,11 @@ export function LessonPlanView({
             <button
               type="button"
               onClick={onSavePlan}
-              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-900"
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-[#332C25] bg-[#24201C] px-3 py-1.5 text-xs font-medium text-[#F5EFE8] transition-colors hover:border-[#4A4036]"
             >
               {isSaved ? (
                 <>
-                  <BookmarkCheck className="h-3.5 w-3.5 text-[#0F5C4D]" aria-hidden="true" />
+                  <BookmarkCheck className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
                   <span>Đã lưu</span>
                 </>
               ) : (
@@ -470,7 +682,7 @@ export function LessonPlanView({
             <button
               type="button"
               onClick={onPrint}
-              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-900"
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-[#332C25] bg-[#24201C] px-3 py-1.5 text-xs font-medium text-[#F5EFE8] transition-colors hover:border-[#4A4036]"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               <span>In / PDF</span>
@@ -479,7 +691,7 @@ export function LessonPlanView({
             <button
               type="button"
               onClick={onExportWord}
-              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-md bg-[#0F5C4D] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#0A463A]"
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg bg-[#F07C41] px-3 py-1.5 text-xs font-semibold text-[#141210] transition-colors hover:bg-[#DE6B32]"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Word</span>
@@ -487,15 +699,15 @@ export function LessonPlanView({
           </div>
         </div>
 
-        {/* Time Allocation Bar */}
-        <div className="no-print mb-3 rounded-xl border border-slate-200 bg-white px-5 py-4">
+        {/* Time Allocation Bar (Warm Dark) */}
+        <div className="no-print mb-3 rounded-2xl border border-[#332C25] bg-[#1C1916] px-5 py-4">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-800">Phân bổ thời lượng tiết dạy</span>
-            <span className="font-mono text-xs tabular-nums text-slate-600">
+            <span className="text-xs font-semibold text-[#F5EFE8]">Phân bổ thời lượng tiết dạy</span>
+            <span className="font-mono text-xs tabular-nums text-[#C7BEB3]">
               Tổng {actualTotalMinutes} / {plan.periods * plan.minutesPerPeriod} phút
             </span>
           </div>
-          <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#2B251F]">
             {phaseTotals.map((item) =>
               item.minutes > 0 ? (
                 <div
@@ -507,20 +719,20 @@ export function LessonPlanView({
               ) : null
             )}
           </div>
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-600">
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#C7BEB3]">
             {phaseTotals.map((item) => (
               <div key={item.phase} className="inline-flex items-center gap-1.5">
                 <span className={`font-medium ${PHASE_COLORS[item.phase].text}`}>
                   {PHASE_LABELS[item.phase]}
                 </span>
-                <span className="font-mono tabular-nums text-slate-500">{item.minutes} phút</span>
+                <span className="font-mono tabular-nums text-[#8C8277]">{item.minutes} phút</span>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Deterministic Compliance Check Strip */}
-        <div className="no-print mb-5 rounded-xl border border-slate-200 bg-white">
+        {/* Deterministic Compliance Check Strip (Warm Dark) */}
+        <div className="no-print mb-5 rounded-2xl border border-[#332C25] bg-[#1C1916]">
           <button
             type="button"
             onClick={() => setShowCompliance((v) => !v)}
@@ -528,27 +740,27 @@ export function LessonPlanView({
           >
             <div className="flex items-center gap-2 text-xs">
               {passedChecksCount === complianceChecks.length ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0F5C4D]" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
               ) : (
-                <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+                <AlertCircle className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
               )}
-              <span className="font-semibold text-slate-800">Đối chiếu chuẩn văn bản</span>
-              <span className="text-slate-300" aria-hidden="true">
+              <span className="font-semibold text-[#F5EFE8]">Đối chiếu chuẩn văn bản</span>
+              <span className="text-[#4A4036]" aria-hidden="true">
                 ·
               </span>
-              <span className="tabular-nums text-slate-600">
+              <span className="tabular-nums text-[#C7BEB3]">
                 {passedChecksCount}/{complianceChecks.length} mục đạt
               </span>
             </div>
             {showCompliance ? (
-              <ChevronUp className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              <ChevronUp className="h-4 w-4 text-[#8C8277]" aria-hidden="true" />
             ) : (
-              <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              <ChevronDown className="h-4 w-4 text-[#8C8277]" aria-hidden="true" />
             )}
           </button>
 
           {showCompliance && (
-            <ul className="divide-y divide-slate-100 border-t border-slate-200 px-5 py-2">
+            <ul className="divide-y divide-[#2B251F] border-t border-[#2B251F] px-5 py-2">
               {complianceChecks.map((check) => (
                 <li
                   key={check.id}
@@ -557,26 +769,26 @@ export function LessonPlanView({
                   <div className="flex items-start gap-2">
                     {check.ok ? (
                       <CheckCircle2
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F5C4D]"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400"
                         aria-hidden="true"
                       />
                     ) : (
                       <AlertCircle
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400"
                         aria-hidden="true"
                       />
                     )}
-                    <span className="font-medium text-slate-800">{check.label}</span>
+                    <span className="font-medium text-[#F5EFE8]">{check.label}</span>
                   </div>
-                  <span className="text-right text-slate-500">{check.detail}</span>
+                  <span className="text-right text-[#9E9489]">{check.detail}</span>
                 </li>
               ))}
             </ul>
           )}
         </div>
 
-        {/* Formal A4 Document Sheet */}
-        <article className="print-document rounded-xl border border-slate-200 bg-white px-6 py-8 shadow-sm sm:px-10 sm:py-11 lg:px-12">
+        {/* Formal A4 Document Sheet — STRICTLY crisp dark-on-white paper */}
+        <article className="print-document rounded-xl border border-slate-200 bg-white px-6 py-8 text-slate-900 shadow-2xl shadow-black/40 sm:px-10 sm:py-11 lg:px-12">
           {/* Official Administrative Header */}
           <div className="grid grid-cols-1 gap-2 border-b border-slate-200 pb-5 text-xs text-slate-700 sm:grid-cols-2">
             <div>
@@ -979,7 +1191,7 @@ export function LessonPlanView({
                                   <span aria-hidden="true">·</span>
                                 </>
                               )}
-                              <span className={`font-medium ${PHASE_COLORS[act.phase].text}`}>
+                              <span className={`font-medium ${PHASE_DOC_TEXT[act.phase]}`}>
                                 {PHASE_LABELS[act.phase]}
                               </span>
                               <span aria-hidden="true">·</span>
@@ -1188,7 +1400,7 @@ export function LessonPlanView({
             </div>
           </section>
 
-          {/* 4-Column NLS Analysis Table (Tài liệu tập huấn NLS THPT 2025) */}
+          {/* 4-Column NLS Analysis Table */}
           {plan.nlsAnalysisRows.length > 0 && (
             <section className="print-break-inside-avoid mt-9">
               <h2 className="border-b border-slate-200 pb-2 text-center font-document text-base font-bold uppercase tracking-wide text-slate-900">

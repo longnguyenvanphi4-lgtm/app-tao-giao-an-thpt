@@ -1,0 +1,67 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile and teaching header defaults for a signed-in teacher account.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "schoolName": { "type": "string", "maxLength": 200 },
+        "department": { "type": "string", "maxLength": 160 },
+        "linkedProviders": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 40 },
+          "maxItems": 5
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "linkedProviders", "createdAt", "updatedAt"]
+    },
+    "SavedLessonPlan": {
+      "title": "SavedLessonPlan",
+      "description": "A saved THPT Informatics lesson plan owned privately by a single teacher.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "planId": { "type": "string", "maxLength": 128 },
+        "lessonTitle": { "type": "string", "maxLength": 240 },
+        "grade": { "type": "string", "maxLength": 40 },
+        "subject": { "type": "string", "maxLength": 80 },
+        "sourceExcerpt": { "type": "string", "maxLength": 260 },
+        "savedAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "plan": {
+          "type": "object",
+          "description": "Structured CV 5512 lesson plan map (bounded fields, no binary attachments)."
+        }
+      },
+      "required": [
+        "ownerId",
+        "planId",
+        "lessonTitle",
+        "grade",
+        "subject",
+        "sourceExcerpt",
+        "savedAt",
+        "createdAt",
+        "updatedAt",
+        "plan"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private teacher profile document readable and writable strictly by its owner."
+    },
+    "/users/{userId}/lessonPlans/{planId}": {
+      "schema": { "$ref": "#/entities/SavedLessonPlan" },
+      "description": "Private library of saved lesson plans owned strictly by userId."
+    }
+  }
+}
